@@ -1,0 +1,1 @@
+![Usecases Diagram](https://github.com/com619-2021/HarbourAppB/blob/main/documentation/usecase.drawio.png)
