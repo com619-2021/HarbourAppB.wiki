@@ -17,7 +17,7 @@
   }
 }
 ```
-The response is an order object. An example of the response to the above request, assuming that a pilot is available to handle the given ship type *and* has a free schedule, is like so:
+The response is an order object. They may store the order UUID somewhere in their system so that they're able to then make REST calls to our order controller. An example of the response to the above request, assuming that a pilot is available to handle the given ship type *and* has a free schedule, is like so:
 ```
 {
   "pk": 8,
