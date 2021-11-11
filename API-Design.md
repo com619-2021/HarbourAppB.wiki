@@ -78,9 +78,15 @@ An example of a response when there are no pilots available looks like:
   }
 }
 ```
-Note the difference in "status", the lack of a "pilot", and the lack an "allocatedTime".
+Note the difference in "status", the lack of a "pilot", and the lack of an "allocatedTime".
 ### (INCOMPLETE) /api/callPilot - GET (for the Stevedore team)
 /api/callPilot is an endpoint exposed to the stevedore team that is to be called when they have finished their job of unloading cargo, passengers, waste, etc. and they require the pilot to come back and lead the ship out. The endpoint will simply take the pilot ID of the pilot that originally led the ship in.
 
 ### (PLANNED) /api/listSchedule - GET(?) (for the Shipping Team)
 In response to our concern over the shipping team having reserved a berth at a time of no available pilots, they proposed the idea of us exposing an endpoint that outputs the days that a pilot is available to handle a given ship. We still need to have some further discussion about this endpoint, but the wise choice here is to have a date given with the GET request, returning available days for the next week or month.
+
+## REST endpoints we expect from others
+### /api/shipArrived (from the Stevedore team)
+We require this endpoint so that we can notify the stevedore team when a ship has been safely brought in to port. Our considerations about this endpoint are in quite early-stages at the moment, but we expect a typical request to take in the following:
+* **Ship UUID**: needed so that they can then lookup information about the ship (such as cargo & waste) using an endpoint from the shipping team. They are also able to use the same endpoints to find out which berth the ship has been brought into.
+* **Pilot UUID**: needed so that once they have finished their job, they can call our /api/callPilot endpoint with the UUID as a parameter to request that the same pilot comes back to lead the ship out of port.
