@@ -1,6 +1,8 @@
 # API Design
 ## Major REST endpoints exposed by us
 ### /api/bookPilot - POST (for the Shipping Team)
+**HTTP Response Code:** 201 - Created
+
 /api/bookPilot is an endpoint used by the shipping team during the initial stages of the booking process to reserve a pilot. A typical POST request looks like so:
 ```
 {
@@ -87,7 +89,7 @@ Note the difference in "status", the lack of a "pilot", and the lack of an "allo
 In response to our concern over the shipping team having reserved a berth at a time of no available pilots, they proposed the idea of us exposing an endpoint that outputs the days that a pilot is available to handle a given ship. We still need to have some further discussion about this endpoint, but the wise choice here is to have a date given with the GET request and then returning available days for the next week or month.
 
 ## Minor endpoints for external users
-### /api/order/{uuid} - GET, /api/order/cancel - GET, (INCOMPLETE) /api/order/change - POST
+### /api/order/{uuid} - GET, /api/order/cancel - PUT, (INCOMPLETE) /api/order/change - POST
 /api/order/{uuid} is a simple endpoint takes in a UUID of an order via a GET request and returns the order object. It can be used to retrieve details such as the allocated time of arrival, the pilot, the berth, etc.
 
 /api/order/cancel cancels a given order via a GET request. Like the endpoint to find an order, this endpoint simply requires the UUID of the order with the addition of an optional reason. A message of confirmation and the user is then able to check whether the cancellation has gone through by finding their order with /api/order/{uuid}, and then checking the 'status' field.
