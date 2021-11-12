@@ -26,3 +26,12 @@ We will need to consider how to communicate with others using REST. The main end
 **Definition:**
 Circumstances may change after the initial order has taken place, which means that the shipping team may need to make amendments to a pilot at any time. They should be able to change any of the fields that they originally gave us and have an 'order change request' submitted, requiring manual confirm on our part as checks against our schedule and pilot abilities will determine whether or not the change will be accepted or denied. 
 
+* [] Web frontend for the scheduling system
+
+**Definition:**
+A simple frontend that allows pilots to log in and view their schedule for the day. At first, creating a 'shared' scheduling calendar that shows the schedule of all pilots may be easier, but closer to completion this will ideally be moved to individual pilots.
+
+* [] Web frontend for viewing orders
+
+**Definition:**
+Similar to the scheduling system, have a portal that admins can log-in to and view all of the orders on the system. Should also able to filter by 'completed', 'denied', 'cancelled', 'in progress', etc.
