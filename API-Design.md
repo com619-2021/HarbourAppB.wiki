@@ -1,8 +1,6 @@
 # API Design
 ## Major REST endpoints exposed by us
 ### /api/bookPilot - POST (for the Shipping Team)
-**HTTP Response Code:** 201 - Created
-
 /api/bookPilot is an endpoint used by the shipping team during the initial stages of the booking process to reserve a pilot. A typical POST request looks like so:
 ```
 {
@@ -82,29 +80,54 @@ An example of a response when there are no pilots available looks like:
 }
 ```
 Note the difference in "status", the lack of a "pilot", and the lack of an "allocatedTime".
-### (INCOMPLETE) /api/callPilot - POST (for the Port(?) team)
-/api/callPilot is an endpoint exposed to the stevedore team that is to be called when they have finished their job of unloading cargo, passengers, waste, etc. and they require the pilot to come back and lead the ship out. The endpoint will take the pilot ID of the pilot that originally led the ship in, and the berth details (uuid, latitude, and longitude) of the the ship.
+
+**Success:** 201 - Created
+
+### (INCOMPLETE) /api/callPilot - POST/GET (for the Port(?) team)
+/api/callPilot is an endpoint exposed to the stevedore team that is to be called when they have finished their job of unloading cargo, passengers, waste, etc. and they require the pilot to come back and lead the ship out. The endpoint will take the ship and the berth details (uuid, latitude, and longitude).
 
 ### (PLANNED) /api/listSchedule - GET (for the Shipping Team)
 In response to our concern over the shipping team having reserved a berth at a time of no available pilots, they proposed the idea of us exposing an endpoint that outputs the days that a pilot is available to handle a given ship. We still need to have some further discussion about this endpoint, but the wise choice here is to have a date given with the GET request and then returning available days for the next week or month.
 
 ## Minor endpoints for external users
-### /api/order/{uuid} - GET, /api/order/cancel - PUT, (INCOMPLETE) /api/order/change - POST
+### /api/order/{uuid} - GET
 /api/order/{uuid} is a simple endpoint takes in a UUID of an order via a GET request and returns the order object. It can be used to retrieve details such as the allocated time of arrival, the pilot, the berth, etc.
 
-/api/order/cancel cancels a given order via a GET request. Like the endpoint to find an order, this endpoint simply requires the UUID of the order with the addition of an optional reason. A message of confirmation and the user is then able to check whether the cancellation has gone through by finding their order with /api/order/{uuid}, and then checking the 'status' field.
+**Success:** HTTP 200 (OK) with Order object.
 
+**Failure to find:** HTTP 404 (Not Found)
+
+### /api/order/cancel - PUT
+/api/order/cancel cancels a given order via a PUT request. Like the endpoint to find an order, this endpoint simply requires the UUID of the order with the addition of an optional reason. A message of confirmation and the user is then able to check whether the cancellation has gone through by finding their order with /api/order/{uuid}, and then checking the 'status' field.
+
+**Success:** HTTP 201 (Created) with Order object.
+
+**Failure to find:** HTTP 404 (Not Found)
+
+### (INCOMPLETE) /api/order/change - POST
 /api/order/change is a planned endpoint that would allow for any details of an order to be altered. When this endpoint is called with the correct attributes, an 'order change request' is submitted and the status set to 'PENDING'. The order change request may then be 'APPROVED' or 'DENIED' by our system.
 
-### /api/tide/{datetime}
+### /api/tide/{datetime} - GET
 This endpoint returns the tide information of a given 'datetime'. The 'datetime' format will either be "yyyy-MM-dd HH:mm:ss" or "yyyy-MM-dd HH:mm:ss.SSSSS". The tide information of our current implementation uses nanoseconds, though parsing a time that is not the current one with such precision may prove to be somewhat tedious.
 
-## REST endpoints for internal use
-### /api/pilot/{uuid} - GET, /api/pilot/{uuid} - DELETE, /api/pilot/create - POST
-/api/pilot/{uuid} (GET) simply retrieves the pilot information using the given UUID, returning 404 if the pilot can't be found.
+**Success:** HTTP 200 (OK) with Tide object.
 
+## REST endpoints for internal use
+### /api/pilot/{uuid} - GET,  
+/api/pilot/{uuid} (GET) simply retrieves the pilot information using the given UUID.
+
+**Success:** HTTP 200 (OK) with Pilot object.
+
+**Failure to find:** HTTP 404 (Not Found)
+
+### /api/pilot/{uuid} - DELETE
 /api/pilot/{uuid} (DELETE) deletes the pilot with the given UUID. 404 is returned if a pilot by the given UUID can't be found.
 
+**Success:** HTTP 204 (No Content)
+
+**Failure to find:** HTTP 404 (Not Found)
+
+### /api/pilot/create - POST
 /api/pilot/create creates a new pilot with the given details of the POST request. A typical request looks like:
 ```
 {
@@ -117,10 +140,11 @@ This endpoint returns the tide information of a given 'datetime'. The 'datetime'
   "lastName": "Smith"
 }
 ```
-If the pilot creation is successful, the same pilot is returned with HTTP code 200 (OK). If the pilot creation fails, 500 (Internal Server Error) is returned. This endpoint may use HTTP code 201 (Created) instead.
+**Success:** HTTP 201 (Created) with Pilot object.
+
+**Failure:** HTTP 500 (Internal Server Error) or HTTP 400 (Bad Request)
 
 ## Required REST endpoints from others
 ### /api/shipArrived (from the Stevedore team)
 We require this endpoint so that we can notify the stevedore team when a ship has been safely brought in to port. Our considerations about this endpoint are in quite early-stages at the moment, but we expect a typical request to take in the following:
-* **Ship UUID**: needed so that they can then lookup information about the ship (such as cargo & waste) using an endpoint from the shipping team. They are also able to use the same endpoints to find out which berth the ship has been brought into.
-* **Pilot UUID**: needed so that once they have finished their job, they can call our /api/callPilot endpoint with the UUID as a parameter to request that the same pilot comes back to lead the ship out of port.
+* **Ship UUID**: needed so that they can then lookup information about the ship (such as cargo & waste) using an endpoint from the shipping team. They are also able to use the same endpoints to find out which berth the ship has been brought into, but we may also pass it to them too.
