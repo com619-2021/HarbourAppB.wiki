@@ -83,17 +83,11 @@ Note the difference in "status", the lack of a "pilot", and the lack of an "allo
 
 **Success:** HTTP 201 (Created)
 
-
-
 ### (INCOMPLETE) /api/callPilot - POST/GET (for the Port(?) Team)
 /api/callPilot is an endpoint exposed to the stevedore team that is to be called when they have finished their job of unloading cargo, passengers, waste, etc. and they require the pilot to come back and lead the ship out. The endpoint will take the ship and the berth details (uuid, latitude, and longitude).
 
-
-
 ### (PLANNED) /api/listSchedule - GET (for the Shipping Team)
 In response to our concern over the shipping team having reserved a berth at a time of no available pilots, they proposed the idea of us exposing an endpoint that outputs the days that a pilot is available to handle a given ship. We still need to have some further discussion about this endpoint, but the wise choice here is to have a date given with the GET request and then returning available days for the next week or month.
-
-
 
 ## Secondary
 ### /api/order/{uuid} - GET (for the Shipping Team)
@@ -103,8 +97,6 @@ In response to our concern over the shipping team having reserved a berth at a t
 
 **Failure to find:** HTTP 404 (Not Found)
 
-
-
 ### /api/order/cancel - PUT (for the Shipping Team)
 /api/order/cancel cancels a given order via a PUT request. Like the endpoint to find an order, this endpoint simply requires the UUID of the order with the addition of an optional reason. A message of confirmation and the user is then able to check whether the cancellation has gone through by finding their order with /api/order/{uuid}, and then checking the 'status' field.
 
@@ -112,19 +104,13 @@ In response to our concern over the shipping team having reserved a berth at a t
 
 **Failure to find:** HTTP 404 (Not Found)
 
-
-
 ### (INCOMPLETE) /api/order/change - POST (for the Shipping Team)
 /api/order/change is a planned endpoint that would allow for any details of an order to be altered. When this endpoint is called with the correct attributes, an 'order change request' is submitted and the status set to 'PENDING'. The order change request may then be 'APPROVED' or 'DENIED' by our system.
-
-
 
 ### /api/tide/{datetime} - GET (for anyone)
 This endpoint returns the tide information of a given 'datetime'. The 'datetime' format will either be "yyyy-MM-dd HH:mm:ss" or "yyyy-MM-dd HH:mm:ss.SSSSS". The tide information of our current implementation uses nanoseconds, though parsing a time that is not the current one with such precision may prove to be somewhat tedious.
 
 **Success:** HTTP 200 (OK) with Tide object.
-
-
 
 ## Internal endpoints
 ### /api/pilot/{uuid} - GET
@@ -134,16 +120,12 @@ This endpoint returns the tide information of a given 'datetime'. The 'datetime'
 
 **Failure to find:** HTTP 404 (Not Found)
 
-
-
 ### /api/pilot/{uuid} - DELETE
 /api/pilot/{uuid} (DELETE) deletes the pilot with the given UUID. 404 is returned if a pilot by the given UUID can't be found.
 
 **Success:** HTTP 204 (No Content)
 
 **Failure to find:** HTTP 404 (Not Found)
-
-
 
 ### /api/pilot/create - POST
 /api/pilot/create creates a new pilot with the given details of the POST request. A typical request looks like:
@@ -161,8 +143,6 @@ This endpoint returns the tide information of a given 'datetime'. The 'datetime'
 **Success:** HTTP 201 (Created) with Pilot object.
 
 **Failure:** HTTP 500 (Internal Server Error) or HTTP 400 (Bad Request)
-
-
 
 # Required REST endpoints from others
 ## /api/shipArrived (from the Stevedore team)
