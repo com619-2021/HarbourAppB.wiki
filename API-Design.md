@@ -24,6 +24,7 @@ The response is an order object. They may store the order UUID somewhere in thei
   "uuid": "16a643b1-bbd6-4df8-bc2d-8aa0654ba029",
   "status": "PLACED",
   "reason": null,
+  "fare": 311.85,
   "orderDate": "2021-11-11T22:40:13.761435",
   "requestedDate": "2022-03-02",
   "allocatedTime": "2022-03-02T03:00:00",
@@ -53,13 +54,14 @@ The response is an order object. They may store the order UUID somewhere in thei
   }
 }
 ```
-An example of a response when there are no pilots available looks like:
+The 'fare' is calculated based on the type of ship given. An example of a response when there are no pilots available looks like:
 ```
 {
   "pk": 1,
   "uuid": "73444742-88ee-4a97-9fb4-8755f1b10293",
   "status": "DENIED",
   "reason": "No pilots available.",
+  "fare": 311.85,
   "orderDate": "2021-11-11T22:42:49.589282",
   "requestedDate": "2022-03-02",
   "allocatedTime": null,
@@ -83,11 +85,36 @@ Note the difference in "status", the lack of a "pilot", and the lack of an "allo
 
 **Success:** HTTP 201 (Created)
 
-### (INCOMPLETE) /api/callPilot - POST/GET (for the Port(?) Team)
-/api/callPilot is an endpoint exposed to the stevedore team that is to be called when they have finished their job of unloading cargo, passengers, waste, etc. and they require the pilot to come back and lead the ship out. The endpoint will take the ship and the berth details (uuid, latitude, and longitude).
+### (INCOMPLETE) /api/callPilot - POST (for the Port(?) Team)
+/api/callPilot is an endpoint exposed to the stevedore team that is to be called when they have finished their job of unloading cargo, passengers, waste, etc. and they require the pilot to come back and lead the ship out. The endpoint will take the type of ship and the berth details (uuid, latitude, and longitude).
 
-### (PLANNED) /api/listSchedule - GET (for the Shipping Team)
-In response to our concern over the shipping team having reserved a berth at a time of no available pilots, they proposed the idea of us exposing an endpoint that outputs the days that a pilot is available to handle a given ship. We still need to have some further discussion about this endpoint, but the wise choice here is to have a date given with the GET request and then returning available days for the next week or month.
+### /api/getSuitableTimes - POST (for the Shipping Team)
+This endpoint will be called by the shipping team before they make the booking to ensure that a pilot is available before reserving the berth. The arrival date and ship are the minimum requirements, and are necessary to check the availability of a pilot able to board the given ship type on that day, and that the tides are safe for the given draft. A request to this endpoint looks like:
+```
+{
+  "arrivalDate": "2021-12-08",
+  "ship": {
+    "draft": 2.5,
+    "type": "CARGO",
+    "uuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  }
+}
+```
+The response is an array of times where the tide is suitable for the ship and a pilot is available:
+```
+[
+  "02:40:00",
+  "04:19:00",
+  "14:15:00",
+  "17:15:00"
+]
+```
+If there are no times available, the response is an empty array:
+```
+[]
+``` 
+
+**Success:** HTTP 200 (OK) with array of times; possibly null.
 
 ## Secondary
 ### /api/order/{uuid} - GET (for the Shipping Team)
