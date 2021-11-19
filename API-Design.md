@@ -137,6 +137,17 @@ If there are no times available, the response is an empty array:
 ### /api/tide/{datetime} - GET (for anyone)
 This endpoint returns the tide information of a given 'datetime'. The 'datetime' format will either be "yyyy-MM-dd HH:mm:ss" or "yyyy-MM-dd HH:mm:ss.SSSSS". The tide information of our current implementation uses nanoseconds, though parsing a time that is not the current one with such precision may prove to be somewhat tedious.
 
+A response with the path variable '2022-08-15 13:32:04' looks like:
+```
+{
+  "pk": 4,
+  "height": 4.7,
+  "day": "MONDAY",
+  "start": "13:00:00",
+  "end": "15:11:00"
+}
+```
+
 **Success:** HTTP 200 (OK) with Tide object.
 
 ## Internal endpoints
