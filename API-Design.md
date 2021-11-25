@@ -88,33 +88,25 @@ Note the difference in "status", the lack of a "pilot", and the lack of an "allo
 ### (INCOMPLETE) /api/callPilot - POST (for the Port(?) Team)
 /api/callPilot is an endpoint exposed to the stevedore team that is to be called when they have finished their job of unloading cargo, passengers, waste, etc. and they require the pilot to come back and lead the ship out. The endpoint will take the type of ship and the berth details (uuid, latitude, and longitude).
 
-### /api/getSuitableTimes - POST (for the Shipping Team)
+### /api/checkBookingPossible - POST (for the Shipping Team)
 This endpoint will be called by the shipping team before they make the booking to ensure that a pilot is available before reserving the berth. The arrival date and ship are the minimum requirements, and are necessary to check the availability of a pilot able to board the given ship type on that day, and that the tides are safe for the given draft. A request to this endpoint looks like:
 ```
 {
   "arrivalDate": "2021-12-08",
   "ship": {
     "draft": 2.5,
-    "type": "CARGO",
-    "uuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+    "type": "CARGO"
   }
 }
 ```
-The response is an array of times where the tide is suitable for the ship and a pilot is available:
+The response is a JSON object with a single element 'possible' containing a boolean value.
 ```
-[
-  "02:40:00",
-  "04:19:00",
-  "14:15:00",
-  "17:15:00"
-]
+{
+  "possible": true
+}
 ```
-If there are no times available, the response is an empty array:
-```
-[]
-``` 
 
-**Success:** HTTP 200 (OK) with array of times; possibly null.
+**Success:** HTTP 200 (OK).
 
 ## Secondary
 ### /api/order/{uuid} - GET (for the Shipping Team)
