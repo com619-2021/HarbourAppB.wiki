@@ -85,8 +85,12 @@ Note the difference in "status", the lack of a "pilot", and the lack of an "allo
 
 **Success:** HTTP 201 (Created)
 
-### (INCOMPLETE) /api/callPilot - POST (for the Port(?) Team)
-/api/callPilot is an endpoint exposed to the stevedore team that is to be called when they have finished their job of unloading cargo, passengers, waste, etc. and they require the pilot to come back and lead the ship out. The endpoint will take the type of ship and the berth details (uuid, latitude, and longitude).
+### (90% DONE) /api/callPilot/{shipUUID} - GET (for the Port(?) Team)
+/api/callPilot is an endpoint exposed to the port(?) team that is to be called when the stevedores have finished their job of unloading cargo, passengers, waste, etc. and they require the ship to be led out of port. The endpoint will simply need the ship UUID, and from there the system will lookup the order associated with the UUID and retrieve information about the berth that they're in, the draft, and the type of ship. From here, scheduling takes place and a pilot is booked in to handle the final stage, returning the date + time that the ship is expected to be gone; a null response implies that no pilot is available to handle the ship today, and they should try again tomorrow. The response may be changed to be a pilot object instead, or maybe even a simple boolean value.
+
+**Success:** HTTP 200 (OK)
+
+**Failure to find order associated with ship UUID:** HTTP 404 (Not Found) 
 
 ### /api/checkBookingPossible - POST (for the Shipping Team)
 This endpoint will be called by the shipping team before they make the booking to ensure that a pilot is available before reserving the berth. The arrival date and ship are the minimum requirements, and are necessary to check the availability of a pilot able to board the given ship type on that day, and that the tides are safe for the given draft. A request to this endpoint looks like:
@@ -167,7 +171,21 @@ A response with the path variable '2022-08-15 13:32:04' looks like:
   ],
   "dateOfBirth": "1970-01-01",
   "firstName": "John",
-  "lastName": "Smith"
+  "lastName": "Smith",
+  "workingHours": {
+    "MONDAY": {
+      "start": "09:00",
+      "end": "15:00"
+    },
+    "WEDNESDAY": {
+      "start": "05:00",
+      "end": "12:00"
+    },
+    "SUNDAY": {
+      "start": "13:00",
+      "end": "22:45"
+    }
+  }
 }
 ```
 **Success:** HTTP 201 (Created) with Pilot object.
