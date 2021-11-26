@@ -17,71 +17,43 @@
   }
 }
 ```
-The response is an order object. They may store the order UUID somewhere in their system so that they're able to then make REST calls to our order controller. An example of the response to the above request, assuming that a pilot is available to handle the given ship type *and* has a free schedule, is like so:
+The response is a receipt. The receipt is a much less-verbose version of the order, containing only the UUIDs of the different objects instead of the objects themselves. Note that the receipt doesn't update itself; it acts as a 'snapshot' of the response at the initial booking phase, and any changes to the order (such as allocatedStart) are not reflected here. The user must use the 'orderUUID' with the /api/order/{uuid} endpoint if they wish to receive up-to-date information about the booking. Most notably, the 'status' will change during the lifetime of the booking. Order change requests will generate a new receipt of the newly-accepted conditions, though that has yet to be implemented.
 ```
 {
-  "pk": 8,
-  "uuid": "16a643b1-bbd6-4df8-bc2d-8aa0654ba029",
-  "status": "PLACED",
-  "reason": null,
+  "pk": 0,
+  "receiptUUID": "b1fcb9d9-2d05-49d5-a0ff-9a686f81273a",
+  "initialStatus": "CONFIRMED",
+  "dateOfOrder": "2021-11-26T14:59:34.536844",
+  "allocatedStart": "2021-11-26T02:00:00",
+  "allocatedEnd": "2021-11-26T03:00:00",
   "fare": 311.85,
-  "orderDate": "2021-11-11T22:40:13.761435",
-  "requestedDate": "2022-03-02",
-  "allocatedTime": "2022-03-02T03:00:00",
-  "ship": {
-    "pk": 10,
-    "uuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-    "type": "CARGO",
-    "draft": 2.2,
-    "valid": true
-  },
-  "pilot": {
-    "pk": 1,
-    "uuid": "856d0a5e-673d-49d6-b88f-58be2bc6ea0c",
-    "allowedTo": [
-      "CARGO",
-      "FERRY"
-    ],
-    "firstName": "John",
-    "lastName": "Smith",
-    "dateOfBirth": "1970-01-01"
-  },
-  "berth": {
-    "pk": 9,
-    "uuid": "6fba5cc2-266e-4875-806b-b315b75cc11b",
-    "lat": 50.89,
-    "lon": -1.4
-  }
+  "orderUUID": "8215a789-d54d-4369-b46d-6c7dbe1e59cd",
+  "shipUUID": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "berthUUID": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "pilotUUID": "a8eef2e4-5ec6-476f-9c1a-a6551c9a85d8",
+  "pilotFirstName": "Lucas",
+  "pilotLastName": "Green"
 }
 ```
 The 'fare' is calculated based on the type of ship given. An example of a response when there are no pilots available looks like:
 ```
 {
-  "pk": 1,
-  "uuid": "73444742-88ee-4a97-9fb4-8755f1b10293",
-  "status": "DENIED",
-  "reason": "No pilots available.",
+  "pk": 0,
+  "receiptUUID": "29721b10-c281-46f2-9f4e-db6c4bdd16af",
+  "initialStatus": "DENIED",
+  "dateOfOrder": "2021-11-26T15:03:35.926447",
+  "allocatedStart": null,
+  "allocatedEnd": null,
   "fare": 311.85,
-  "orderDate": "2021-11-11T22:42:49.589282",
-  "requestedDate": "2022-03-02",
-  "allocatedTime": null,
-  "ship": {
-    "pk": 3,
-    "uuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-    "type": "CARGO",
-    "draft": 2.2,
-    "valid": true
-  },
-  "pilot": null,
-  "berth": {
-    "pk": 2,
-    "uuid": "6fba5cc2-266e-4875-806b-b315b75cc11b",
-    "lat": 50.89,
-    "lon": -1.4
-  }
+  "orderUUID": "f60705a1-f904-4869-b98e-c4d784b63092",
+  "shipUUID": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "berthUUID": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "pilotUUID": null,
+  "pilotFirstName": null,
+  "pilotLastName": null
 }
 ```
-Note the difference in "status", the lack of a "pilot", and the lack of an "allocatedTime".
+Note the difference in "initialStatus", the lack of a "pilot", and an "allocatedTime".
 
 **Success:** HTTP 201 (Created)
 
