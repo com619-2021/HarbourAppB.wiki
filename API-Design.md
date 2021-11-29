@@ -5,11 +5,11 @@
 ```
 {
   "berth": {
-    "lat": 50.89,
-    "lon": -1.4,
+    "latitude": 50.89,
+    "longitude": -1.4,
     "uuid": "6fba5cc2-266e-4875-806b-b315b75cc11b"
   },
-  "date": "2022-03-02",
+  "dayOfArrival": "2022-03-02",
   "ship": {
     "draft": 2.2,
     "type": "CARGO",
@@ -17,43 +17,15 @@
   }
 }
 ```
-The response is a receipt. The receipt is a much less-verbose version of the order, containing only the UUIDs of the different objects instead of the objects themselves. Note that the receipt doesn't update itself; it acts as a 'snapshot' of the response at the initial booking phase, and any changes to the order (such as allocatedStart) are not reflected here. The user must use the 'orderUUID' with the /api/order/{uuid} endpoint if they wish to receive up-to-date information about the booking. Most notably, the 'status' will change during the lifetime of the booking. Order change requests will generate a new receipt of the newly-accepted conditions, though that has yet to be implemented.
+The response is a receipt. The receipt only contains the total price of the service and the order UUID, which the user is expected to use with the /api/order/{uuid} endpoint if they wish to see more information about the booking, such as the current status and the allocated times. They should also use the /api/order/{uuid} endpoint immediately after receiving the receipt to ensure that their order hasn't been denied, though it's unlikely this will happen if they use the /api/checkBookingPossible endpoint prior to making the booking.
 ```
 {
   "pk": 0,
-  "receiptUUID": "b1fcb9d9-2d05-49d5-a0ff-9a686f81273a",
-  "initialStatus": "CONFIRMED",
-  "dateOfOrder": "2021-11-26T14:59:34.536844",
-  "allocatedStart": "2021-11-26T02:00:00",
-  "allocatedEnd": "2021-11-26T03:00:00",
-  "fare": 311.85,
-  "orderUUID": "8215a789-d54d-4369-b46d-6c7dbe1e59cd",
-  "shipUUID": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  "berthUUID": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  "pilotUUID": "a8eef2e4-5ec6-476f-9c1a-a6551c9a85d8",
-  "pilotFirstName": "Lucas",
-  "pilotLastName": "Green"
+  "totalPrice": 311.85,
+  "uuid": "fa5268a9-b953-4621-9125-132ff4c5a8f0"
 }
 ```
-The 'fare' is calculated based on the type of ship given. An example of a response when there are no pilots available looks like:
-```
-{
-  "pk": 0,
-  "receiptUUID": "29721b10-c281-46f2-9f4e-db6c4bdd16af",
-  "initialStatus": "DENIED",
-  "dateOfOrder": "2021-11-26T15:03:35.926447",
-  "allocatedStart": null,
-  "allocatedEnd": null,
-  "fare": 311.85,
-  "orderUUID": "f60705a1-f904-4869-b98e-c4d784b63092",
-  "shipUUID": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  "berthUUID": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  "pilotUUID": null,
-  "pilotFirstName": null,
-  "pilotLastName": null
-}
-```
-Note the difference in "initialStatus", the lack of a "pilot", and an "allocatedTime".
+The 'totalPrice' is calculated based on the type of ship given.
 
 **Success:** HTTP 201 (Created)
 
@@ -68,7 +40,7 @@ Note the difference in "initialStatus", the lack of a "pilot", and an "allocated
 This endpoint will be called by the shipping team before they make the booking to ensure that a pilot is available before reserving the berth. The arrival date and ship are the minimum requirements, and are necessary to check the availability of a pilot able to board the given ship type on that day, and that the tides are safe for the given draft. A request to this endpoint looks like:
 ```
 {
-  "arrivalDate": "2021-12-08",
+  "dayOfArrival": "2021-12-08",
   "ship": {
     "draft": 2.5,
     "type": "CARGO"
